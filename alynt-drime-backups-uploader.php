@@ -159,6 +159,7 @@ $alynt_drime_backups_uploader_includes = array(
 	'includes/class-remote-retention.php',
 	'includes/class-cron-health.php',
 	'includes/trait-health-summary-backup-sources.php',
+	'includes/trait-health-summary-backup-progress.php',
 	'includes/trait-health-summary-schedule-capability.php',
 	'includes/trait-health-summary-cleanup-capability.php',
 	'includes/trait-health-summary-restore-readiness.php',

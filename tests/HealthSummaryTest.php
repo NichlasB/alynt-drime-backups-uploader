@@ -506,6 +506,107 @@ class HealthSummaryTest extends TestCase {
 		rmdir( $outbox );
 	}
 
+	public function test_latest_server_backup_matches_manifest_and_upload_and_prefers_newer_queued_package() {
+		$outbox    = $this->create_outbox();
+		$completed = strtotime( '2026-12-29T02:11:24Z' );
+		$uploaded  = strtotime( '2026-12-29T02:31:38Z' );
+		$prior     = array(
+			'producer_key' => 'generic_outbox',
+			'signature'    => 'previous-package',
+			'filename'     => 'private-server-backup.tar.gz',
+			'uploaded_at'  => $uploaded,
+			'metadata'     => array(
+				'generic_outbox' => array(
+					'manifest' => array(
+						'created_at'               => '2026-12-29T03:10:01+01:00',
+						'file_archive_finished_at' => '2026-12-29T03:11:24+01:00',
+					),
+				),
+			),
+		);
+		$status = $this->summary( $outbox, array( $prior ), array(), array() )->status();
+		$this->assertSame(
+			array(
+				'completion_state' => 'complete',
+				'completed_at'     => $completed,
+				'upload_state'     => 'uploaded',
+				'uploaded_at'      => $uploaded,
+			),
+			$status['backup_sources']['server']['latest_backup']
+		);
+		$this->assertStringNotContainsString( $prior['filename'], json_encode( $status ) );
+
+		$newer              = $prior;
+		$newer['signature'] = 'newer-package';
+		$newer['queued_at'] = $uploaded + 86400;
+		$newer['metadata']['generic_outbox']['manifest'] = array(
+			'created_at'               => '2026-12-30T03:10:01+01:00',
+			'file_archive_finished_at' => '2026-12-30T03:11:24+01:00',
+		);
+		unset( $newer['uploaded_at'] );
+		$status = $this->summary( $outbox, array( $prior ), array(), array( $newer ) )->status();
+		$this->assertSame(
+			array(
+				'completion_state' => 'complete',
+				'completed_at'     => $completed + 86400,
+				'upload_state'     => 'queued',
+				'uploaded_at'      => 0,
+			),
+			$status['backup_sources']['server']['latest_backup']
+		);
+		rmdir( $outbox );
+	}
+
+	public function test_latest_wpvivid_status_requires_all_parts_from_the_same_set() {
+		$outbox = $this->create_outbox();
+		$first  = array(
+			'producer_key' => 'wpvivid',
+			'signature'    => 'part-one',
+			'filename'     => 'backup.part001.zip',
+			'uploaded_at'  => 100,
+			'wpvivid'      => array(
+				'from_list'     => true,
+				'set_signature' => 'this-backup',
+				'set_files'     => array( 'backup.part001.zip', 'backup.part002.zip' ),
+			),
+		);
+		$second = array_replace(
+			$first,
+			array(
+				'signature'   => 'part-two',
+				'filename'    => 'backup.part002.zip',
+				'uploaded_at' => 120,
+			)
+		);
+		$other = $second;
+		$other['uploaded_at'] = 95;
+		$other['wpvivid']['set_signature'] = 'another-backup';
+		$status = $this->summary( $outbox, array( $first, $other ), array(), array() )->status();
+		$latest = $status['backup_sources']['wpvivid']['latest_backup'];
+		$this->assertSame( 'partial', $latest['upload_state'] );
+		$this->assertSame( 0, $latest['uploaded_at'] );
+
+		$status = $this->summary( $outbox, array( $first, $second ), array(), array() )->status();
+		$this->assertSame(
+			array(
+				'completion_state' => 'complete',
+				'completed_at'     => 0,
+				'upload_state'     => 'uploaded',
+				'uploaded_at'      => 120,
+			),
+			$status['backup_sources']['wpvivid']['latest_backup']
+		);
+
+		$second['drime']['duplicate_skipped'] = true;
+		$status = $this->summary( $outbox, array( $first, $second ), array(), array() )->status();
+		$this->assertSame( 'partial', $status['backup_sources']['wpvivid']['latest_backup']['upload_state'] );
+
+		$second['failed_at'] = 130;
+		$status = $this->summary( $outbox, array( $first ), array( $second ), array() )->status();
+		$this->assertSame( 'failed', $status['backup_sources']['wpvivid']['latest_backup']['upload_state'] );
+		rmdir( $outbox );
+	}
+
 	public function test_restore_readiness_is_absent_without_uploaded_source_evidence() {
 		$outbox  = $this->create_outbox();
 		$summary = $this->summary( $outbox, array(), array(), array() );

@@ -41,6 +41,15 @@ trait Alynt_Drime_Backups_Uploader_Backup_Registry_Failed_Context {
 			$sanitized['wpvivid'] = $this->sanitize_wpvivid_context( $context['wpvivid'] );
 		}
 
+		if ( 'generic_outbox' === ( $sanitized['producer_key'] ?? '' ) && isset( $context['metadata']['generic_outbox']['manifest'] ) && is_array( $context['metadata']['generic_outbox']['manifest'] ) ) {
+			$manifest = $context['metadata']['generic_outbox']['manifest'];
+			foreach ( array( 'created_at', 'file_archive_finished_at' ) as $key ) {
+				if ( isset( $manifest[ $key ] ) && is_string( $manifest[ $key ] ) && strlen( $manifest[ $key ] ) <= 25 ) {
+					$sanitized['metadata']['generic_outbox']['manifest'][ $key ] = sanitize_text_field( $manifest[ $key ] );
+				}
+			}
+		}
+
 		return $sanitized;
 	}
 

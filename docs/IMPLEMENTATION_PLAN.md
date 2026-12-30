@@ -1,5 +1,40 @@
 # Alynt Drime Backups Uploader Implementation Plan
 
+## Backup Completion And Drime Upload Status
+
+Show an at-a-glance summary near the top of the Uploader admin page for each
+configured or observed source. Pair the latest backup known to the uploader
+with its own Drime upload status and use UTC for timestamps.
+
+- Use the server runner manifest's archive completion evidence. An upload
+  timestamp, file modification time, or backup start time cannot establish
+  when the backup finished.
+- For WPvivid, use completion evidence correlated to the same backup when
+  available. Require all expected parts of a split set to be confirmed in
+  Drime before reporting the full upload. Keep unverified times unknown.
+- Use queue, failure and upload evidence to distinguish pending, partial,
+  failed and completed uploads. Newer known work must not inherit the upload
+  status of an older backup. For other producers without completion evidence,
+  retain the distinction between an unknown time and a confirmed upload.
+- Publish optional redacted per-source evidence in the existing health
+  response. Preserve existing counters, freshness and polling contracts.
+- Verify the admin display and status response with server and WPvivid
+  evidence before proceeding with the separate Dashboard follow-up.
+
+The admin summary uses records the uploader has already seen in the queue or
+registry. The optional redacted object is `backup_sources.<source>.latest_backup`.
+It contains `completion_state` (`complete` or `unknown`), `completed_at`,
+`upload_state` and `uploaded_at`. Times are Unix seconds, with zero meaning
+unknown or unconfirmed. The upload states are `uploaded`, `file_uploaded`
+(a WPvivid file whose full set is unverified), `partial`, `queued`, `failed`,
+and `unconfirmed`. A duplicate-name skip does not establish a new upload.
+WPvivid list evidence can establish completion while leaving the time unknown.
+
+Plugin Tester browser acceptance covered distinct server completion and upload
+times, a newer queued server package, and partial and complete WPvivid split
+sets. The admin rows matched the Uploader status for each case. The failed
+registry now preserves runner manifest timing when it is present at failure.
+
 ## Approved path-organization closeout — 2026-10-26
 
 U1 Drime11, U2 admin13 and U3 producers10 are byte-identically moved; see the

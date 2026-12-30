@@ -106,6 +106,11 @@ trait Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Sources {
 			$summary['schedule_policy'] = $this->wpvivid_schedule_policy();
 		}
 
+		$progress = $this->latest_backup_progress( $source_queued, $source_uploaded, $source_failed );
+		if ( ! empty( $progress ) ) {
+			$summary['latest_backup'] = $progress;
+		}
+
 		return $summary;
 	}
 

@@ -17,6 +17,66 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 trait Alynt_Drime_Backups_Uploader_Admin_Page_Status {
 	/**
+	 * Displays backup creation and upload evidence before the settings.
+	 *
+	 * @param array $sources Per-source health summaries.
+	 * @return void
+	 */
+	private function render_latest_backup_status( array $sources ) {
+		$upload_labels = array(
+			'uploaded'      => __( 'Uploaded', 'alynt-drime-backups-uploader' ),
+			'file_uploaded' => __( 'File uploaded, full set unverified', 'alynt-drime-backups-uploader' ),
+			'partial'       => __( 'Some files uploaded', 'alynt-drime-backups-uploader' ),
+			'queued'        => __( 'Waiting to upload or uploading', 'alynt-drime-backups-uploader' ),
+			'failed'        => __( 'Upload failed', 'alynt-drime-backups-uploader' ),
+			'unconfirmed'   => __( 'Upload unconfirmed', 'alynt-drime-backups-uploader' ),
+		);
+		?>
+		<h2><?php esc_html_e( 'Latest Backup Seen by the Uploader', 'alynt-drime-backups-uploader' ); ?></h2>
+		<table class="widefat striped alynt-drime-backups-health-summary">
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'Backup source', 'alynt-drime-backups-uploader' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Backup completion', 'alynt-drime-backups-uploader' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Drime upload', 'alynt-drime-backups-uploader' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $sources as $source ) : ?>
+					<?php
+					$backup       = $source['latest_backup'] ?? array();
+					$completed_at = $backup['completed_at'] ?? 0;
+					$uploaded_at  = $backup['uploaded_at'] ?? 0;
+					$complete     = 'complete' === ( $backup['completion_state'] ?? '' );
+					$upload_label = $upload_labels[ $backup['upload_state'] ?? '' ] ?? __( 'No upload recorded', 'alynt-drime-backups-uploader' );
+					?>
+					<tr>
+						<th scope="row"><?php echo esc_html( $source['source_label'] ); ?></th>
+						<td>
+							<?php if ( $completed_at ) : ?>
+								<?php echo esc_html( $this->format_utc_time( $completed_at ) ); ?>
+							<?php elseif ( $complete ) : ?>
+								<?php esc_html_e( 'Completed, time unknown', 'alynt-drime-backups-uploader' ); ?>
+							<?php elseif ( $backup ) : ?>
+								<?php esc_html_e( 'Completion unknown', 'alynt-drime-backups-uploader' ); ?>
+							<?php else : ?>
+								<?php esc_html_e( 'No backup recorded', 'alynt-drime-backups-uploader' ); ?>
+							<?php endif; ?>
+						</td>
+						<td>
+							<?php echo esc_html( $upload_label ); ?>
+							<?php if ( $uploaded_at ) : ?>
+								<br><?php echo esc_html( $this->format_utc_time( $uploaded_at ) ); ?>
+							<?php endif; ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
+	}
+
+	/**
 	 * Renders manual action buttons.
 	 *
 	 * @return void
