@@ -2,6 +2,15 @@
 
 Updated: 2026-09-25
 
+## Backup Completion And Drime Upload Status
+
+The v0.5.26 candidate is based on the published v0.5.25 tag and adds
+read-only status for the latest backup seen by the uploader per source.
+Completion and upload timestamps are reported separately in UTC when known.
+A WPvivid split set requires all expected parts in one confirmed Drime
+folder to report a full upload. See [the status contract](STATUS_PAYLOAD.md)
+for the optional `backup_sources.<source>.latest_backup` field.
+
 ## Purpose
 
 This document tracks the current implementation state and future roadmap for the new plugin line only: `Alynt Drime Backups Uploader`.

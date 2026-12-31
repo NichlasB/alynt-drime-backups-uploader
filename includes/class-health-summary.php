@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Alynt_Drime_Backups_Uploader_Health_Summary {
 	use Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Sources;
+	use Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Progress;
 	use Alynt_Drime_Backups_Uploader_Health_Summary_Schedule_Capability;
 	use Alynt_Drime_Backups_Uploader_Health_Summary_Cleanup_Capability;
 	use Alynt_Drime_Backups_Uploader_Health_Summary_Restore_Readiness;

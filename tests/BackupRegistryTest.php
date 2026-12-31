@@ -59,6 +59,15 @@ class BackupRegistryTest extends TestCase {
 					'remote_catalog_path' => '/var/backups/site-one.tar.gz.remote-catalog.json',
 					'checksum_algorithm' => 'sha256',
 					'checksum_value'     => 'abc123',
+					'metadata'           => array(
+						'generic_outbox' => array(
+							'manifest' => array(
+								'created_at'               => '2026-12-29T03:10:01+01:00',
+								'file_archive_finished_at' => '2026-12-29T03:11:24+01:00',
+								'site_url'                 => 'https://example.test',
+							),
+						),
+					),
 					'wpvivid'            => array(
 						'backup_id'     => 'abc123',
 						'set_signature' => 'set-one',
@@ -87,6 +96,13 @@ class BackupRegistryTest extends TestCase {
 		$this->assertSame( '/var/backups/site-one.tar.gz.remote-catalog.json', $record['remote_catalog_path'] );
 		$this->assertSame( 'sha256', $record['checksum_algorithm'] );
 		$this->assertSame( 'abc123', $record['checksum_value'] );
+		$this->assertSame(
+			array(
+				'created_at'               => '2026-12-29T03:10:01+01:00',
+				'file_archive_finished_at' => '2026-12-29T03:11:24+01:00',
+			),
+			$record['metadata']['generic_outbox']['manifest']
+		);
 		$this->assertSame( 'abc123', $record['wpvivid']['backup_id'] );
 		$this->assertSame( array( 'one.zip', 'two.zip' ), $record['wpvivid']['set_files'] );
 	}

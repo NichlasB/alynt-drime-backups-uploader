@@ -3,7 +3,7 @@
  * Plugin Name:       Alynt Drime Backups Uploader
  * Plugin URI:        https://alynt.com/
  * Description:       Upload completed backup packages to Drime.
- * Version:           0.5.25
+ * Version:           0.5.26
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Alynt
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ALYNT_DRIME_BACKUPS_UPLOADER_VERSION', '0.5.25' );
+define( 'ALYNT_DRIME_BACKUPS_UPLOADER_VERSION', '0.5.26' );
 define( 'ALYNT_DRIME_BACKUPS_UPLOADER_MINIMUM_WP', '6.0' );
 define( 'ALYNT_DRIME_BACKUPS_UPLOADER_MINIMUM_PHP', '7.4' );
 define( 'ALYNT_DRIME_BACKUPS_UPLOADER_FILE', __FILE__ );
@@ -159,6 +159,7 @@ $alynt_drime_backups_uploader_includes = array(
 	'includes/class-remote-retention.php',
 	'includes/class-cron-health.php',
 	'includes/trait-health-summary-backup-sources.php',
+	'includes/trait-health-summary-backup-progress.php',
 	'includes/trait-health-summary-schedule-capability.php',
 	'includes/trait-health-summary-cleanup-capability.php',
 	'includes/trait-health-summary-restore-readiness.php',

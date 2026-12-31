@@ -84,12 +84,26 @@ Each source summary may include:
 | `freshness_status` | string | `not_configured`, `no_upload_evidence`, `stale`, or `fresh`. |
 | `freshness_window_seconds` | int | Conservative freshness window used by the uploader. |
 | `schedule_policy` | object | Optional WPvivid-only redacted schedule-derived freshness policy summary. |
+| `latest_backup` | object | Optional completion and upload evidence for the same latest backup seen by the uploader. |
 | `warning_count` | int | Count of source-specific warnings. |
 | `warnings` | array | Structured source warning records with `code` and `message`. |
 
 The dashboard should display these fields as read-only operational hints. Because this evidence is produced by the client plugin from its local registry and sidecar metadata, it is not a dashboard-side Drime inventory audit.
 
 WPvivid source activity fields are intentionally distinct from upload evidence. A `wpvivid_backup_log` activity label can show that WPvivid appears to be running even when no local ZIP is available for Alynt to upload. The source should still report `no_upload_evidence` or `stale` when Alynt has not uploaded a current WPvivid package to Drime.
+
+### Latest Backup Completion And Upload
+
+`backup_sources.<source>.latest_backup` is optional and additive in schema version `1`. It uses local queue and registry evidence only; it does not check Drime live. A newer queued or failed backup does not inherit the upload status of an older backup.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `completion_state` | string | `complete` or `unknown`. |
+| `completed_at` | int | Unix seconds from confirmed archive completion evidence, or zero when unknown. WPvivid can report completion without a verified timestamp. |
+| `upload_state` | string | `uploaded`, `file_uploaded`, `partial`, `queued`, `failed`, or `unconfirmed`. |
+| `uploaded_at` | int | Unix seconds for an uploaded backup or confirmed individual file, or zero otherwise. For a split set, the timestamp comes from the last recorded part upload in a confirmed complete folder. |
+
+`file_uploaded` confirms one WPvivid file without a verified set listing. For a listed split set, `uploaded` requires all expected parts in one confirmed Drime folder. If files were uploaded but that proof is missing (including mixed or unknown folders), the set can be `partial`. Duplicate-name skips do not count as new upload evidence. Folder IDs, paths and filenames are not included.
 
 ### Optional WPvivid Schedule Policy
 

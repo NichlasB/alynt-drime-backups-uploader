@@ -169,6 +169,7 @@ class Alynt_Drime_Backups_Uploader_Admin_Page {
 			<?php $this->render_cron_health_notice( $settings, $cron_health ); ?>
 			<hr class="wp-header-end">
 			<?php
+			$this->render_latest_backup_status( $health['backup_sources'] );
 			$this->render_settings_form( $settings, $detected_path );
 			$this->render_manual_actions();
 			$this->render_status_summary( $queue, $uploaded, $failed );

@@ -13,6 +13,7 @@ Companion WordPress plugin that scans completed local backup packages and upload
 - Uploads eligible small producer files through Drime direct upload and large files plus server-runner package sidecars through resumable multipart upload.
 - Uploads each generic server-runner package set into its own Drime package folder, including the archive, manifest, checksum, package-level remote-index, and folder catalog snapshot sidecars, so fetched packages can be discovered and verified before restore staging.
 - Shows failed uploads with per-file retry actions when the local file is still readable.
+- Shows the latest backup seen for each source and whether that same backup reached Drime. WPvivid split sets require all expected parts in one confirmed folder.
 - Lets administrators load allowed Drime workspaces, browse existing Drime folders, and preview the resolved upload destination before backups run.
 - Blocks the personal/default Drime workspace ID `0` for backup destinations and supports an optional `ALYNT_DRIME_ALLOWED_WORKSPACE_IDS` constant to lock a site to approved workspace IDs.
 - Caches resolved Drime parent folder IDs so remote duplicate checks work after relative-path uploads.

@@ -31,6 +31,41 @@ class AdminPageSettingsTest extends TestCase {
 		parent::tearDown();
 	}
 
+	public function test_latest_backup_status_renders_utc_times_and_unknown_completion() {
+		$html = $this->capture_private(
+			$this->admin_page(),
+			'render_latest_backup_status',
+			array(
+				array(
+					array(
+						'source_label'  => 'Server runner',
+						'latest_backup' => array(
+							'completion_state' => 'complete',
+							'completed_at'     => strtotime( '2026-12-29T02:11:24Z' ),
+							'upload_state'     => 'uploaded',
+							'uploaded_at'      => strtotime( '2026-12-29T02:31:38Z' ),
+						),
+					),
+					array(
+						'source_label'  => 'WPvivid',
+						'latest_backup' => array(
+							'completion_state' => 'complete',
+							'completed_at'     => 0,
+							'upload_state'     => 'partial',
+							'uploaded_at'      => 0,
+						),
+					),
+				),
+			)
+		);
+		$this->assertStringContainsString( '2026-12-29 02:11:24 UTC', $html );
+		$this->assertStringContainsString( '2026-12-29 02:31:38 UTC', $html );
+		$this->assertStringContainsString( 'Completed, time unknown', $html );
+		$this->assertStringContainsString( 'Files uploaded, full set not confirmed', $html );
+		$this->assertStringContainsString( '<h2 id="alynt-drime-latest-backup-heading">', $html );
+		$this->assertStringContainsString( 'aria-labelledby="alynt-drime-latest-backup-heading"', $html );
+	}
+
 	public function test_dashboard_pairing_shell_keeps_status_endpoint_disabled() {
 		$page   = $this->admin_page();
 		$output = $this->capture_private(

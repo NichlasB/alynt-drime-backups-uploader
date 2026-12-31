@@ -4,7 +4,7 @@ Tags: backup, wpvivid, drime
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.5.25
+Stable tag: 0.5.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,12 @@ Load Drime Workspaces retrieves allowed non-personal workspaces available to the
 No public custom actions or filters are exposed.
 
 == Changelog ==
+
+= 0.5.26 =
+* Show the latest backup completion and Drime upload status per source, with separate timestamps when known. A WPvivid split set is fully uploaded only when all expected parts are confirmed in the same folder.
+
+= 0.5.25 =
+* Added optional redacted restore-readiness evidence to the central dashboard status payload. Restore execution remains unchanged.
 
 = 0.5.24 =
 * Fixed cleanup-preview capability reporting to use the dashboard protocol `scope` field so opted-in clients can be recognized as preview-supported.
