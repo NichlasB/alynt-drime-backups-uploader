@@ -11,7 +11,8 @@ with its own Drime upload status and use UTC for timestamps.
   when the backup finished.
 - For WPvivid, use completion evidence correlated to the same backup when
   available. Require all expected parts of a split set to be confirmed in
-  Drime before reporting the full upload. Keep unverified times unknown.
+  the same Drime folder before reporting the full upload. Keep unverified
+  times unknown.
 - Use queue, failure and upload evidence to distinguish pending, partial,
   failed and completed uploads. Newer known work must not inherit the upload
   status of an older backup. For other producers without completion evidence,

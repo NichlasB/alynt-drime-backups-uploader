@@ -26,14 +26,14 @@ trait Alynt_Drime_Backups_Uploader_Admin_Page_Status {
 		$upload_labels = array(
 			'uploaded'      => __( 'Uploaded', 'alynt-drime-backups-uploader' ),
 			'file_uploaded' => __( 'File uploaded, full set unverified', 'alynt-drime-backups-uploader' ),
-			'partial'       => __( 'Some files uploaded', 'alynt-drime-backups-uploader' ),
+			'partial'       => __( 'Files uploaded, full set not confirmed', 'alynt-drime-backups-uploader' ),
 			'queued'        => __( 'Waiting to upload or uploading', 'alynt-drime-backups-uploader' ),
 			'failed'        => __( 'Upload failed', 'alynt-drime-backups-uploader' ),
 			'unconfirmed'   => __( 'Upload unconfirmed', 'alynt-drime-backups-uploader' ),
 		);
 		?>
-		<h2><?php esc_html_e( 'Latest Backup Seen by the Uploader', 'alynt-drime-backups-uploader' ); ?></h2>
-		<table class="widefat striped alynt-drime-backups-health-summary">
+		<h2 id="alynt-drime-latest-backup-heading"><?php esc_html_e( 'Latest Backup Seen by the Uploader', 'alynt-drime-backups-uploader' ); ?></h2>
+		<table class="widefat striped alynt-drime-backups-health-summary" aria-labelledby="alynt-drime-latest-backup-heading">
 			<thead>
 				<tr>
 					<th scope="col"><?php esc_html_e( 'Backup source', 'alynt-drime-backups-uploader' ); ?></th>

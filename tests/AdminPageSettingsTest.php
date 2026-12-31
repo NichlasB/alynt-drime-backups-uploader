@@ -61,7 +61,9 @@ class AdminPageSettingsTest extends TestCase {
 		$this->assertStringContainsString( '2026-12-29 02:11:24 UTC', $html );
 		$this->assertStringContainsString( '2026-12-29 02:31:38 UTC', $html );
 		$this->assertStringContainsString( 'Completed, time unknown', $html );
-		$this->assertStringContainsString( 'Some files uploaded', $html );
+		$this->assertStringContainsString( 'Files uploaded, full set not confirmed', $html );
+		$this->assertStringContainsString( '<h2 id="alynt-drime-latest-backup-heading">', $html );
+		$this->assertStringContainsString( 'aria-labelledby="alynt-drime-latest-backup-heading"', $html );
 	}
 
 	public function test_dashboard_pairing_shell_keeps_status_endpoint_disabled() {

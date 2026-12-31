@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Show when the latest backup seen by the uploader completed and whether it reached Drime, in both the admin page and the optional Dashboard status payload. A WPvivid split set is fully uploaded only when all expected parts are confirmed in the same Drime folder.
+
 ## [0.5.25] - 2026-10-02
 
 ### Added

@@ -80,14 +80,15 @@ trait Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Progress {
 	 * @return array
 	 */
 	private function backup_progress_for_group( array $group ) {
-		$created_at   = 0;
-		$completed_at = 0;
-		$observed_at  = 0;
-		$uploads      = array();
-		$failed_parts = array();
-		$queued_parts = array();
-		$expected     = array();
-		$is_wpvivid   = false;
+		$created_at     = 0;
+		$completed_at   = 0;
+		$observed_at    = 0;
+		$uploads        = array();
+		$folder_uploads = array();
+		$failed_parts   = array();
+		$queued_parts   = array();
+		$expected       = array();
+		$is_wpvivid     = false;
 		foreach ( $group as $state => $records ) {
 			foreach ( $records as $record ) {
 				$event_at = $this->record_timestamp( $record, $state . '_at' );
@@ -114,6 +115,10 @@ trait Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Progress {
 					$name = $this->backup_progress_filename( $record );
 					if ( '' !== $name ) {
 						$uploads[ $name ] = max( $event_at, $uploads[ $name ] ?? 0 );
+						$parent_id        = $record['drime']['fileEntry']['parent_id'] ?? null;
+						if ( $is_wpvivid && ( is_int( $parent_id ) || is_string( $parent_id ) ) && preg_match( '/^[1-9][0-9]*$/D', (string) $parent_id ) ) {
+							$folder_uploads[ $parent_id ][ $name ] = max( $event_at, $folder_uploads[ $parent_id ][ $name ] ?? 0 );
+						}
 					}
 				}
 			}
@@ -125,9 +130,14 @@ trait Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Progress {
 			}
 		}
 
-		$matched    = $expected ? array_intersect_key( $uploads, $expected ) : $uploads;
-		$fully_sent = $expected ? count( $matched ) === count( $expected ) : ! $is_wpvivid && ! empty( $uploads );
-		$state      = 'unconfirmed';
+		$matched     = $expected ? array_intersect_key( $uploads, $expected ) : $uploads;
+		$fully_sent  = $expected ? count( $matched ) === count( $expected ) : ! $is_wpvivid && ! empty( $uploads );
+		$uploaded_at = $fully_sent ? max( $matched ) : 0;
+		if ( $is_wpvivid && count( $expected ) > 1 && $fully_sent ) {
+			$uploaded_at = $this->latest_complete_folder_upload( $expected, $folder_uploads );
+			$fully_sent  = $uploaded_at > 0;
+		}
+		$state = 'unconfirmed';
 		if ( $fully_sent ) {
 			$state = 'uploaded';
 		} elseif ( $failed_parts ) {
@@ -137,7 +147,8 @@ trait Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Progress {
 		} elseif ( ! empty( $group['queued'] ) ) {
 			$state = 'queued';
 		} elseif ( $is_wpvivid && ! $expected && 1 === count( $uploads ) ) {
-			$state = 'file_uploaded';
+			$state       = 'file_uploaded';
+			$uploaded_at = max( $uploads );
 		}
 
 		$sort_at = $created_at > 0 ? $created_at : $completed_at;
@@ -146,8 +157,26 @@ trait Alynt_Drime_Backups_Uploader_Health_Summary_Backup_Progress {
 			'completion_state' => $completed_at > 0 || ! empty( $expected ) ? 'complete' : 'unknown',
 			'completed_at'     => $completed_at,
 			'upload_state'     => $state,
-			'uploaded_at'      => in_array( $state, array( 'uploaded', 'file_uploaded' ), true ) ? max( $matched ) : 0,
+			'uploaded_at'      => $uploaded_at,
 		);
+	}
+
+	/**
+	 * Finds the last part upload from a folder that contains the full set.
+	 *
+	 * @param array $expected Expected filenames as keys.
+	 * @param array $folders Upload timestamps by folder and filename.
+	 * @return int Zero if no one folder has all expected parts.
+	 */
+	private function latest_complete_folder_upload( array $expected, array $folders ) {
+		$uploaded_at = 0;
+		foreach ( $folders as $parts ) {
+			$matched = array_intersect_key( $parts, $expected );
+			if ( count( $matched ) === count( $expected ) ) {
+				$uploaded_at = max( $uploaded_at, max( $matched ) );
+			}
+		}
+		return $uploaded_at;
 	}
 
 	/**

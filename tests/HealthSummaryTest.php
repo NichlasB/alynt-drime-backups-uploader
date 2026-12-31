@@ -564,6 +564,7 @@ class HealthSummaryTest extends TestCase {
 			'signature'    => 'part-one',
 			'filename'     => 'backup.part001.zip',
 			'uploaded_at'  => 100,
+			'drime'        => array( 'fileEntry' => array( 'parent_id' => 11 ) ),
 			'wpvivid'      => array(
 				'from_list'     => true,
 				'set_signature' => 'this-backup',
@@ -576,6 +577,7 @@ class HealthSummaryTest extends TestCase {
 				'signature'   => 'part-two',
 				'filename'    => 'backup.part002.zip',
 				'uploaded_at' => 120,
+				'drime'       => array( 'fileEntry' => array( 'parent_id' => '11' ) ),
 			)
 		);
 		$other = $second;
@@ -596,6 +598,31 @@ class HealthSummaryTest extends TestCase {
 			),
 			$status['backup_sources']['wpvivid']['latest_backup']
 		);
+		$this->assert_status_payload_contains_no_sensitive_keys( $status );
+
+		$second['destination_relative_path'] = '/same-configured-path';
+		$first['destination_relative_path']  = '/same-configured-path';
+		foreach ( array( 22, null, 0, '11-not-a-folder' ) as $unconfirmed_parent ) {
+			$unconfirmed                                  = $second;
+			$unconfirmed['drime']['fileEntry']['parent_id'] = $unconfirmed_parent;
+			$status = $this->summary( $outbox, array( $first, $unconfirmed ), array(), array() )->status();
+			$this->assertSame(
+				array(
+					'completion_state' => 'complete',
+					'completed_at'     => 0,
+					'upload_state'     => 'partial',
+					'uploaded_at'      => 0,
+				),
+				$status['backup_sources']['wpvivid']['latest_backup']
+			);
+		}
+
+		$other_folder                                    = $second;
+		$other_folder['signature']                       = 'part-two-other-folder';
+		$other_folder['uploaded_at']                     = 140;
+		$other_folder['drime']['fileEntry']['parent_id'] = 22;
+		$status = $this->summary( $outbox, array( $first, $second, $other_folder ), array(), array() )->status();
+		$this->assertSame( 120, $status['backup_sources']['wpvivid']['latest_backup']['uploaded_at'] );
 
 		$second['drime']['duplicate_skipped'] = true;
 		$status = $this->summary( $outbox, array( $first, $second ), array(), array() )->status();
